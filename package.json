@@ -1,0 +1,88 @@
+{
+  "name": "veritas",
+  "version": "1.0.0",
+  "description": "Forensic image enhancement and face matching desktop app.",
+  "main": "electron/main.cjs",
+  "author": "Veritas",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k \"npm:api\" \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "api": "python backend/app.py",
+    "build": "vite build",
+    "build:api": "python -m PyInstaller --noconfirm --clean --onefile --distpath backend-dist --name veritas-api backend/app.py",
+    "dist:win": "npm run build:api && npm run build && electron-builder --win --x64",
+    "dist:dir": "npm run build && electron-builder --dir",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.1.1",
+    "vite": "^7.2.7",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "lucide-react": "^0.562.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "wait-on": "^9.0.3"
+  },
+  "build": {
+    "appId": "com.veritas.forensics",
+    "productName": "Veritas",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!data/**",
+          "!data-test/**",
+          "!__pycache__/**",
+          "!*.log"
+        ]
+      },
+      {
+        "from": "backend-dist/veritas-api.exe",
+        "to": "backend/veritas-api.exe",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "${productName}-${version}-setup-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable-${arch}.${ext}"
+    }
+  }
+}
